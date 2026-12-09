@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.4-rc.10 — 2026-12-09
+
+### Added
+
+- `wikiQuery(params)` on `RemoteAgent` and `useAgentForHuman`: one question to the
+  Host's co rem over the signed `WIKI_READ` channel, resolving to the Host's
+  `result` or rejecting with its error. The remote co rem reader boots without
+  page bodies and asks for each page as it opens (`{op: 'page', record}`), so a
+  notebook past one frame still opens on another device (connectonion#3699).
+
 ## 0.4.4-rc.9 — 2026-11-07
 
 ### Changed

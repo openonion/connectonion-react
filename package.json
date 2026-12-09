@@ -1,7 +1,7 @@
 {
   "name": "@connectonion/react",
-  "version": "0.4.4-rc.9",
-  "description": "React hooks for ConnectOnion agents — useAgentForHuman, useVoiceInput, browser identity, and the agent connection itself",
+  "version": "0.4.4-rc.10",
+  "description": "React hooks for ConnectOnion agents \u2014 useAgentForHuman, useVoiceInput, browser identity, and the agent connection itself",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -89,5 +89,8 @@
     "fs": false,
     "path": false,
     "ws": false
+  },
+  "overrides": {
+    "glob": "^14.0.9"
   }
 }

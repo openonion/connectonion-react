@@ -76,6 +76,8 @@ export interface UseAgentForHumanReturn {
   controlCenterState: ControlCenterState | null;
   controlCenterCommand: (action: ControlCenterCommand, payload?: Record<string, unknown>) => Promise<Record<string, unknown>>;
   wikiRead: () => Promise<string>;
+  /** Ask the Host's co rem one question (a page, a search) over the signed WIKI_READ channel. */
+  wikiQuery: (params: Record<string, unknown>) => Promise<unknown>;
 
   /**
    * The agent's full self-description — name, model, tools, every skill, balance —
@@ -440,6 +442,7 @@ export function useAgentForHuman(
     agent.connect().catch(() => {});
   }, [agent, sessionId]);
   const wikiRead = useCallback(() => agent.wikiRead(), [agent]);
+  const wikiQuery = useCallback((params: Record<string, unknown>) => agent.wikiQuery(params), [agent]);
 
   const reset = () => {
     agent.reset();          // closes this session's WebSocket + clears agent state
@@ -486,6 +489,7 @@ export function useAgentForHuman(
     controlCenterState,
     controlCenterCommand: (action, payload) => agent.controlCenterCommand(action, payload),
     wikiRead,
+    wikiQuery,
     profile,
     checkSessionStatus: (sid: string) => agent.checkSessionStatus(sid),
     mode: session?.mode || 'auto',

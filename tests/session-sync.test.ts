@@ -77,6 +77,24 @@ describe('OIP Session Sync', () => {
     await expect(result).resolves.toBe('<html>Wiki</html>');
   });
 
+  test('a co rem page query is signed, correlated, and returns the Host result (connectonion#3699)', async () => {
+    const { agent, deliver, nextFrame } = readyAgent();
+    const result = agent.wikiQuery({ op: 'page', record: 'people/ada.md' });
+    const request = await nextFrame();
+    expect(request.payload).toMatchObject({ type: 'WIKI_READ', op: 'page', record: 'people/ada.md' });
+    expect(request.signature).toBe('signed');
+    deliver({type:'WIKI_RESULT',request_id:request.request_id,ok:true,result:{record:{path:'people/ada.md'}}});
+    await expect(result).resolves.toEqual({record:{path:'people/ada.md'}});
+  });
+
+  test('a refused co rem query rejects with the Host error', async () => {
+    const { agent, deliver, nextFrame } = readyAgent();
+    const result = agent.wikiQuery({ op: 'page', record: 'people/nobody.md' });
+    const request = await nextFrame();
+    deliver({type:'WIKI_RESULT',request_id:request.request_id,ok:false,error:'No page people/nobody.md in this notebook'});
+    await expect(result).rejects.toThrow('No page people/nobody.md in this notebook');
+  });
+
   test('CONNECTED explicitly selects the extension', () => {
     const { agent, deliver } = readyAgent();
     agent._sessionSyncSupported = false;

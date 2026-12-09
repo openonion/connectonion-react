@@ -473,6 +473,16 @@ export class RemoteAgent {
     }
     return response.html;
   }
+  /** One question to the owner's co rem on the Host, over the same signed WIKI_READ channel: a page
+   *  as the reader draws it (`{op: 'page', record}`), or a store query (`records`, `record`, `search`).
+   *  The remote reader boots light and asks for each page as it opens (connectonion#3699). */
+  async wikiQuery(params: Record<string, unknown>): Promise<unknown> {
+    const response = await this._requestSessionFrame({...params, type: 'WIKI_READ'}, ['WIKI_RESULT']);
+    if (response.ok !== true) {
+      throw new Error(typeof response.error === 'string' ? response.error : 'co rem query failed');
+    }
+    return response.result;
+  }
   get profile(): AgentInfo | null { return this._profile; }
   get sessionSyncSupported(): boolean { return this._sessionSyncSupported; }
 
