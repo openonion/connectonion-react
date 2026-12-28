@@ -15,7 +15,7 @@ export type VoiceInputStatus = 'idle' | 'recording' | 'transcribing' | 'error'
 export interface UseVoiceInputOptions {
   /** Context hints for better accuracy */
   prompt?: string
-  /** Model to use (default: co/gemini-2.5-flash) */
+  /** Model to use (default: co/gemini-3.6-flash) */
   model?: string
   /** Include timestamps in output */
   timestamps?: boolean

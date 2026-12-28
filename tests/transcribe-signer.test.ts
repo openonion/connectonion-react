@@ -50,6 +50,8 @@ describe('transcription signer boundary', () => {
     expect(headers.get('x-from')).toBe(`0x${'a'.repeat(64)}`);
     expect(headers.get('x-signature')).toBe('ed25519-signature');
     expect(headers.has('authorization')).toBe(false);
+    // The one model an account without a purchase may call; another one is a 403.
+    expect(JSON.parse(String(request?.body)).model).toBe('gemini-3.6-flash');
   });
 
   test('hands a default signer recovery phrase to the application', async () => {

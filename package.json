@@ -91,6 +91,8 @@
     "ws": false
   },
   "overrides": {
-    "glob": "^14.0.9"
+    "glob": "^14.0.9",
+    "parse5": "^8.1.1",
+    "semver": "^7.8.6"
   }
 }

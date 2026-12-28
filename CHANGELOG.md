@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `transcribe` and `useVoiceInput` default to `co/gemini-3.6-flash`. The old
+  default, `co/gemini-2.5-flash`, is refused with 403 for an account that has
+  not bought credit, so voice input failed for every free user.
+
 ## 0.4.4-rc.10 — 2026-12-09
 
 ### Added
