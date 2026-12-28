@@ -1519,20 +1519,25 @@ export class RemoteAgent {
       });
     }
 
-    // No active connection — open a short-lived WS just for the check
+    // No active connection — open a short-lived WS just for the check. That
+    // socket has no CONNECT behind it, so the query signs for itself: the Host
+    // answers not_found to an unsigned one, whatever the session is doing.
     await this._resolveEndpointOnce();
-    const { wsUrl, isDirect } = this._resolveWsUrl();
+    const { wsUrl } = this._resolveWsUrl();
+    this._signer = await ensureSigner(this._signer, this._keys);
+    const payload = {
+      type: 'SESSION_STATUS',
+      session_id: sessionId,
+      to: this.address,
+      timestamp: Math.floor(Date.now() / 1000),
+      nonce: generateUUID(),
+    };
+    const query = JSON.stringify({ ...payload, ...await signPayload(this._signer, payload) });
 
     return new Promise((resolve) => {
       const ws = new this._WS(wsUrl);
       const timeout = setTimeout(() => { ws.close(); resolve('not_found'); }, 5000);
-      ws.onopen = () => {
-        ws.send(JSON.stringify({
-          type: 'SESSION_STATUS',
-          session: { session_id: sessionId },
-          ...(!isDirect && { to: this.address }),
-        }));
-      };
+      ws.onopen = () => ws.send(query);
       ws.onmessage = (evt: { data: unknown }) => {
         const data = JSON.parse(typeof evt.data === 'string' ? evt.data : String(evt.data));
         if (data?.type === 'SESSION_STATUS') {
@@ -1545,16 +1550,12 @@ export class RemoteAgent {
     });
   }
 
+  /** `done` means the Host still holds the session and no turn is running in it. */
   async checkSession(sessionId?: string): Promise<'running' | 'done' | 'not_found'> {
     const sid = sessionId || this._currentSession?.session_id;
     if (!sid) return 'not_found';
-    await this._resolveEndpointOnce();
-    const httpUrl = this._directUrl || this._resolvedEndpoint?.httpUrl;
-    if (!httpUrl) return 'not_found';
-    const res = await fetch(`${httpUrl}/sessions/${sid}`).catch(() => null);
-    if (!res || !res.ok) return 'not_found';
-    const data = await res.json().catch(() => null) as { status?: string } | null;
-    return data?.status === 'running' ? 'running' : 'done';
+    const status = await this.checkSessionStatus(sid);
+    return status === 'connected' ? 'done' : status;
   }
 
   toString(): string {

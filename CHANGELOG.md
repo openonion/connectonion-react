@@ -7,6 +7,11 @@
 - `transcribe` and `useVoiceInput` default to `co/gemini-3.6-flash`. The old
   default, `co/gemini-2.5-flash`, is refused with 403 for an account that has
   not bought credit, so voice input failed for every free user.
+- `checkSessionStatus` signs its question when it has no open connection, and
+  `checkSession` asks the same way. Both used to send an unsigned request, which
+  the Host refuses, so a session that was still running read as `not_found`.
+  `checkSession` also works now for an agent reached only through the relay.
+- The README example passes the `sessionId` that `useAgentForHuman` requires.
 
 ## 0.4.4-rc.10 — 2026-12-09
 
