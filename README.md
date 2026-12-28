@@ -21,8 +21,10 @@ React 17 or newer is required as a peer dependency.
 ```tsx
 import { useAgentForHuman } from '@connectonion/react'
 
-export function AgentChat({ address }: { address: string }) {
-  const agent = useAgentForHuman(address)
+// sessionId names the conversation. Make it once, outside this component
+// (crypto.randomUUID()), and pass the same one to come back to the same chat.
+export function AgentChat({ address, sessionId }: { address: string; sessionId: string }) {
+  const agent = useAgentForHuman(address, sessionId)
 
   return (
     <form onSubmit={(event) => {

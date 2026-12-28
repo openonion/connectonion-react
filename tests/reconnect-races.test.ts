@@ -362,6 +362,17 @@ describe('RemoteAgent reconnect races', () => {
     const statusSocket = FakeSocket.instances[0] as any;
     statusSocket.readyState = 1;
     statusSocket.onopen?.({});
+    // No CONNECT vouches for this socket, so the Host accepts only a signed query.
+    const query = JSON.parse(statusSocket.sent[0]);
+    expect(query).toMatchObject({
+      type: 'SESSION_STATUS',
+      from: `0x${'a'.repeat(64)}`,
+      signature: 'signature',
+      to: 'agent-name',
+      payload: { type: 'SESSION_STATUS', session_id: SESSION_ID, to: 'agent-name' },
+    });
+    expect(query.payload.nonce).toEqual(expect.any(String));
+    expect(query.payload.timestamp).toEqual(expect.any(Number));
     statusSocket.onmessage?.({
       data: JSON.stringify({ type: 'SESSION_STATUS', status: 'not_found' }),
     });
@@ -369,6 +380,28 @@ describe('RemoteAgent reconnect races', () => {
     await expect(checking).resolves.toBe('not_found');
     expect(agent._ensureConnected).not.toHaveBeenCalled();
     expect(agent.connectionState).toBe('disconnected');
+  });
+
+  test.each([
+    ['running', 'running'],
+    ['connected', 'done'],
+    ['not_found', 'not_found'],
+  ])('checkSession asks over the signed socket: %s reads as %s', async (status, expected) => {
+    const agent = remoteAgent();
+    agent._transportSelection = {
+      kind: 'oip-direct',
+      httpUrl: 'https://agent.example',
+      wsUrl: 'wss://agent.example/ws',
+    };
+
+    const checking = agent.checkSession();
+    await settleSigner();
+    const statusSocket = FakeSocket.instances[0] as any;
+    statusSocket.readyState = 1;
+    statusSocket.onopen?.({});
+    statusSocket.onmessage?.({ data: JSON.stringify({ type: 'SESSION_STATUS', status }) });
+
+    await expect(checking).resolves.toBe(expected);
   });
 
   test('reconnect is a no-op for an authenticated open session', async () => {
