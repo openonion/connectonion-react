@@ -78,3 +78,12 @@ it('cancels a dispatched Control Center turn once, then removes the abort listen
   agent._inputResolve({text:'Stopped',done:true});await pending;
   expect(agent._sendAuthenticated).toHaveBeenCalledTimes(1);
 });
+
+it.each(['CONTROL_CENTER_SNAPSHOT', 'DASHBOARD_SNAPSHOT'])('reads the page from %s under both names', (type) => {
+  const agent = new RemoteAgent('0xagent', {wsCtor: class {} as any}) as any;
+  receive(agent, {type, html:'<h1>Page</h1>', session_id:'ours'});
+  expect(agent.controlCenterHtml).toBe('<h1>Page</h1>');
+  expect(agent.dashboardHtml).toBe('<h1>Page</h1>');
+  receive(agent, {type, session_id:'ours'});
+  expect(agent.controlCenterHtml).toBe('<h1>Page</h1>');
+});

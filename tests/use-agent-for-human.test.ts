@@ -270,6 +270,7 @@ describe('useAgentForHuman hook', () => {
       });
 
       expect(result.current.dashboardHtml).toBeNull();
+      expect(result.current.controlCenterHtml).toBeNull();
       expect(result.current.controlCenterApp).toMatchObject({
         schema: 'connectonion.control-app/1',
         revision: `sha256:${'a'.repeat(64)}`,

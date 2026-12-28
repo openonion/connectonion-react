@@ -55,7 +55,7 @@ const {
   sendMessage,    // (message: OutgoingMessage) => void - answer ask_user, etc.
   respondToApproval, // (approved: boolean, ...) => void
   connect,        // () => void - open the socket without sending input
-  dashboardHtml,  // string | null - the agent's Home page, if it has one
+  controlCenterHtml, // string | null - the agent's Control Center page, if it has one
 } = useAgentForHuman(address, sessionId);
 ```
 
@@ -370,24 +370,25 @@ const { wikiRead } = useAgentForHuman(address, sessionId);
 const html = await wikiRead();
 ```
 
-## The Agent's Home Page
+## The Agent's Control Center Page
 
-An agent can publish a Home page — a `dashboard.html` in its project root — which the
-host pushes over the same WebSocket the chat uses. `dashboardHtml` holds the latest
-copy, or `null` if the agent doesn't have one.
+An agent can publish a Control Center page, `.co/control_center.html`, which the
+host pushes over the same WebSocket the chat uses. `controlCenterHtml` holds the latest
+copy, or `null` if the agent doesn't have one. `dashboardHtml` is its old name and still
+works, with the same value.
 
 ```tsx
-const { dashboardHtml, connect } = useAgentForHuman(address, sessionId);
+const { controlCenterHtml, connect } = useAgentForHuman(address, sessionId);
 
-// Warm the connection so Home paints before the user's first message
+// Warm the connection so the page paints before the user's first message
 useEffect(() => { connect() }, [connect]);
 
-if (!dashboardHtml) return <Chat />;          // agent has no Home page
-return <Home html={dashboardHtml} />;
+if (!controlCenterHtml) return <Chat />;      // agent has no Control Center page
+return <ControlCenter html={controlCenterHtml} />;
 ```
 
 The host sends it on connect and again after any run that changed the file, so
-`dashboardHtml` updates on its own — no polling, no refetch. An unchanged page arrives
+`controlCenterHtml` updates on its own — no polling, no refetch. An unchanged page arrives
 as the identical string, so React bails out of the state update and nothing re-renders.
 
 `connect()` opens the socket without sending a prompt, which is what lets a landing or

@@ -66,9 +66,11 @@ export interface UseAgentForHumanReturn {
   error: Error | null;
 
   /**
-   * Latest `dashboard.html` snapshot the Host pushed over this connection
+   * Latest Control Center page the Host pushed over this connection
    * (on connect and after each run). `null` until the first snapshot arrives.
    */
+  controlCenterHtml: string | null;
+  /** @deprecated Renamed to `controlCenterHtml`. */
   dashboardHtml: string | null;
 
   /** Latest authenticated, immutable full-Web Control Center descriptor. */
@@ -127,7 +129,7 @@ export interface UseAgentForHumanReturn {
 
   /**
    * Open the WebSocket without sending input, so a landing/draft view receives the
-   * Host's on-connect DASHBOARD_SNAPSHOT before the first message. Idempotent, and
+   * Host's on-connect CONTROL_CENTER_SNAPSHOT before the first message. Idempotent, and
    * safe to call concurrently. Stable across renders, so it can go in an effect's
    * dependency array. Failures land in `error`.
    */
@@ -247,8 +249,8 @@ export function useAgentForHuman(
   // connectionState is initialized from the agent and then kept in sync via onMessage.
   const [connectionState, setConnectionState] = useState<ConnectionState>(agent.connectionState);
 
-  // Latest dashboard.html snapshot the Host pushed over this connection.
-  const [dashboardHtml, setDashboardHtml] = useState<string | null>(agent.dashboardHtml);
+  // Latest Control Center page the Host pushed over this connection.
+  const [controlCenterHtml, setControlCenterHtml] = useState<string | null>(agent.controlCenterHtml);
 
   const [controlCenterApp, setControlCenterApp] = useState<ControlCenterAppDescriptor | null>(
     agent.controlCenterApp,
@@ -281,7 +283,7 @@ export function useAgentForHuman(
       setUI([...agent.ui]);
       setStatus(agent.status);
       setConnectionState(agent.connectionState);
-      setDashboardHtml(agent.dashboardHtml);
+      setControlCenterHtml(agent.controlCenterHtml);
       setControlCenterApp(agent.controlCenterApp);
       setControlCenterState(agent.controlCenterState);
       setProfile(agent.profile);
@@ -427,7 +429,7 @@ export function useAgentForHuman(
   };
 
   // Open the WebSocket without sending input, so a landing/draft view receives the
-  // Host's on-connect DASHBOARD_SNAPSHOT before the first message. Idempotent.
+  // Host's on-connect CONTROL_CENTER_SNAPSHOT before the first message. Idempotent.
   // Memoized on the agent identity: callers put this in an effect's dep array, and a
   // fresh closure per render would re-run that effect on every render.
   const connect = useCallback(() => {
@@ -484,7 +486,8 @@ export function useAgentForHuman(
     sessionId,
     isProcessing: status !== 'idle',
     error,
-    dashboardHtml,
+    controlCenterHtml,
+    dashboardHtml: controlCenterHtml,
     controlCenterApp,
     controlCenterState,
     controlCenterCommand: (action, payload) => agent.controlCenterCommand(action, payload),
