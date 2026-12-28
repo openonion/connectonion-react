@@ -17,7 +17,7 @@ import {
 export interface TranscribeOptions {
   /** Context hints for better accuracy (e.g., "Technical AI discussion. Names: Aaron, Lisa") */
   prompt?: string
-  /** Model to use (default: co/gemini-2.5-flash - Gemini supports audio transcription) */
+  /** Model to use (default: co/gemini-3.6-flash - Gemini supports audio transcription) */
   model?: string
   /** Include [MM:SS] timestamps in output */
   timestamps?: boolean
@@ -144,7 +144,7 @@ export async function transcribe(
 ): Promise<string> {
   const {
     prompt,
-    model = 'co/gemini-2.5-flash',
+    model = 'co/gemini-3.6-flash',
     timestamps = false,
     apiKey,
     signer: providedSigner,
