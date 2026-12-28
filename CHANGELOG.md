@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed
+
+- The agent's page is read from the Host's `CONTROL_CENTER_SNAPSHOT` as well as
+  from `DASHBOARD_SNAPSHOT`, its name before 1.9.7rc15, which Hosts will stop
+  sending. It is exposed as `controlCenterHtml`; `dashboardHtml` keeps working
+  as a deprecated name for the same value.
+
 ### Fixed
 
 - `transcribe` and `useVoiceInput` default to `co/gemini-3.6-flash`. The old

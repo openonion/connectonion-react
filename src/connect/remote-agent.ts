@@ -36,7 +36,7 @@
  *
  *   Right after CONNECTED the Host also pushes AGENT_PROFILE (the authenticated
  *   answer to "who are you" — every skill, not the public subset /info returns)
- *   and DASHBOARD_SNAPSHOT. Both land on the agent as `profile` / `dashboardHtml`.
+ *   and CONTROL_CENTER_SNAPSHOT. Both land on the agent as `profile` / `controlCenterHtml`.
  *
  *   Failure paths: ws error/close or 60s ping silence → _handleConnectionLoss →
  *   rejects pending connect/input; ERROR frame → _error set, input() rejected.
@@ -359,10 +359,10 @@ export class RemoteAgent {
   _chatItems: ChatItem[] = [];
   _error: Error | null = null;
 
-  // Latest dashboard.html snapshot pushed by the Host (on connect + after each run).
-  _dashboardHtml: string | null = null;
+  // Latest Control Center page pushed by the Host (on connect + after each run).
+  _controlCenterHtml: string | null = null;
 
-  // Kept separate from legacy dashboard HTML so markup cannot opt itself into
+  // Kept separate from that page's HTML so markup cannot opt itself into
   // executable iframe mode. Only the authenticated Host can publish this frame.
   _controlCenterApp: ControlCenterAppDescriptor | null = null;
   _controlCenterState: ControlCenterState | null = null;
@@ -454,7 +454,9 @@ export class RemoteAgent {
   }
   get modeChangePending(): boolean { return this._pendingModeChange !== null; }
   get error(): Error | null { return this._error || null; }
-  get dashboardHtml(): string | null { return this._dashboardHtml; }
+  get controlCenterHtml(): string | null { return this._controlCenterHtml; }
+  /** @deprecated Renamed to `controlCenterHtml`. */
+  get dashboardHtml(): string | null { return this._controlCenterHtml; }
   get controlCenterApp(): ControlCenterAppDescriptor | null { return this._controlCenterApp; }
   get controlCenterState(): ControlCenterState | null { return this._controlCenterState; }
 
@@ -490,7 +492,7 @@ export class RemoteAgent {
 
   /**
    * Open the authenticated WebSocket without sending input. Lets a landing/draft
-   * view receive the Host's on-connect DASHBOARD_SNAPSHOT before the first input().
+   * view receive the Host's on-connect CONTROL_CENTER_SNAPSHOT before the first input().
    * Idempotent — a no-op if already connected, and concurrent calls share the one
    * in-flight handshake rather than racing to open a second socket. On failure the
    * error is stored on the agent and flushed to subscribers before rethrowing.
@@ -2157,12 +2159,14 @@ export class RemoteAgent {
       };
     }
 
-    // DASHBOARD_SNAPSHOT — full dashboard.html, pushed on connect and after each run.
+    // CONTROL_CENTER_SNAPSHOT — the full page, pushed on connect and after each run.
+    // Hosts before 1.9.7rc15 call it DASHBOARD_SNAPSHOT, and later ones send both.
     // Store it and fall through to the tail flush so subscribers re-render.
-    // A malformed frame is ignored, not treated as "no dashboard" — clearing here
-    // would blank an already-rendered dashboard on one bad push.
-    if (data?.type === 'DASHBOARD_SNAPSHOT' && typeof data.html === 'string') {
-      this._dashboardHtml = data.html;
+    // A malformed frame is ignored, not treated as "no page" — clearing here
+    // would blank an already-rendered page on one bad push.
+    if ((data?.type === 'CONTROL_CENTER_SNAPSHOT' || data?.type === 'DASHBOARD_SNAPSHOT')
+        && typeof data.html === 'string') {
+      this._controlCenterHtml = data.html;
     }
 
     if (data?.type === 'CONTROL_CENTER_STATE' && this._authenticated
